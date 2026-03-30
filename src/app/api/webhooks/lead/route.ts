@@ -181,7 +181,7 @@ function normalizePayload(body: any) {
 
   // Generic / raw format — pass through
   return {
-    name: body.name || body.full_name || body.first_name ? `${body.first_name || ''} ${body.last_name || ''}`.trim() : '',
+    name: body.name || body.full_name || (body.first_name ? `${body.first_name} ${body.last_name || ''}`.trim() : ''),
     email: body.email || '',
     phone: body.phone || body.phone_number || '',
     company_name: body.company_name || body.company || body.organization || '',
