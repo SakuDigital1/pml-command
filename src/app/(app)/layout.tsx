@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { AppShell } from "@/components/layout/AppShell"
+import { GlobalSearch } from "@/components/search/GlobalSearch"
 import { seedDefaultStages } from "@/lib/services/pipeline"
 
 export default async function AppLayout({
@@ -18,5 +19,10 @@ export default async function AppLayout({
   // Seed pipeline stages on first visit
   await seedDefaultStages(supabase, user.id)
 
-  return <AppShell>{children}</AppShell>
+  return (
+    <AppShell>
+      <GlobalSearch />
+      {children}
+    </AppShell>
+  )
 }

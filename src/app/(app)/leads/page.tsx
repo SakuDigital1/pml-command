@@ -16,7 +16,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Search, Flame } from "lucide-react"
+import { Search, Flame, Upload } from "lucide-react"
+import { CsvImport } from "@/components/leads/CsvImport"
 import Link from "next/link"
 import type { Lead, PipelineStage, LeadSource } from "@/lib/types/database"
 import { formatDistanceToNow } from "date-fns"
@@ -45,11 +46,15 @@ export default function LeadsPage() {
   const [stageFilter, setStageFilter] = useState<string>("all")
   const [sourceFilter, setSourceFilter] = useState<string>("all")
   const [quickCaptureOpen, setQuickCaptureOpen] = useState(false)
+  const [csvImportOpen, setCsvImportOpen] = useState(false)
+  const [userId, setUserId] = useState("")
 
   const loadData = useCallback(async () => {
     setLoading(true)
     try {
       const supabase = createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user) setUserId(user.id)
       const [stageData, leadData] = await Promise.all([
         getStages(supabase),
         getLeads(supabase, {
@@ -119,6 +124,11 @@ export default function LeadsPage() {
               ))}
             </SelectContent>
           </Select>
+
+          <Button variant="outline" size="sm" onClick={() => setCsvImportOpen(true)}>
+            <Upload className="h-3.5 w-3.5 mr-1.5" />
+            Import CSV
+          </Button>
 
           <Button onClick={() => setQuickCaptureOpen(true)} size="sm">
             + New Lead
@@ -205,6 +215,16 @@ export default function LeadsPage() {
         onOpenChange={setQuickCaptureOpen}
         onLeadCreated={loadData}
       />
+
+      {userId && stages.length > 0 && (
+        <CsvImport
+          open={csvImportOpen}
+          onOpenChange={setCsvImportOpen}
+          userId={userId}
+          defaultStageId={stages.find(s => s.name === "New Lead")?.id || stages[0].id}
+          onImportComplete={loadData}
+        />
+      )}
     </>
   )
 }

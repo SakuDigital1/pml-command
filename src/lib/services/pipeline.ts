@@ -2,16 +2,16 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { PipelineStage } from '@/lib/types/database'
 
 const DEFAULT_STAGES: Omit<PipelineStage, 'id' | 'user_id' | 'created_at'>[] = [
-  { name: 'New Lead', position: 1, stage_type: 'open', description: 'Just captured, not yet contacted', color: '#6366f1' },
-  { name: 'Contacted', position: 2, stage_type: 'open', description: 'First outreach sent', color: '#8b5cf6' },
-  { name: 'Engaged', position: 3, stage_type: 'open', description: 'Two-way conversation started', color: '#a855f7' },
-  { name: 'Qualified', position: 4, stage_type: 'open', description: 'Confirmed fit', color: '#d946ef' },
-  { name: 'Call Booked', position: 5, stage_type: 'open', description: 'Discovery call scheduled', color: '#ec4899' },
-  { name: 'Discovery Done', position: 6, stage_type: 'open', description: 'Call completed', color: '#f43f5e' },
-  { name: 'Proposal Sent', position: 7, stage_type: 'open', description: 'Proposal delivered', color: '#f97316' },
-  { name: 'Won', position: 8, stage_type: 'won', description: 'Deal closed', color: '#22c55e' },
-  { name: 'Lost', position: 9, stage_type: 'lost', description: 'Deal dead', color: '#64748b' },
-  { name: 'Nurture', position: 10, stage_type: 'nurture', description: 'Not ready now', color: '#06b6d4' },
+  { name: 'New Lead', position: 1, stage_type: 'open', description: 'Just captured, not yet contacted', color: '#3b6b4a' },
+  { name: 'Contacted', position: 2, stage_type: 'open', description: 'First outreach sent', color: '#4a7d5a' },
+  { name: 'Engaged', position: 3, stage_type: 'open', description: 'Two-way conversation started', color: '#5a9e6f' },
+  { name: 'Qualified', position: 4, stage_type: 'open', description: 'Confirmed fit', color: '#7ab88a' },
+  { name: 'Call Booked', position: 5, stage_type: 'open', description: 'Discovery call scheduled', color: '#b8943e' },
+  { name: 'Discovery Done', position: 6, stage_type: 'open', description: 'Call completed', color: '#c4a043' },
+  { name: 'Proposal Sent', position: 7, stage_type: 'open', description: 'Proposal delivered', color: '#d4b04d' },
+  { name: 'Won', position: 8, stage_type: 'won', description: 'Deal closed', color: '#2d5a3f' },
+  { name: 'Lost', position: 9, stage_type: 'lost', description: 'Deal dead', color: '#8a8a84' },
+  { name: 'Nurture', position: 10, stage_type: 'nurture', description: 'Not ready now', color: '#6b8f74' },
 ]
 
 export async function getStages(supabase: SupabaseClient<any>) {
@@ -43,6 +43,15 @@ export async function seedDefaultStages(supabase: SupabaseClient<any>, userId: s
       // Re-fetch clean list
       return await getStages(supabase)
     }
+
+    // Sync colors from defaults (in case brand colors were updated)
+    for (const stage of existing) {
+      const defaultStage = DEFAULT_STAGES.find(d => d.name === stage.name)
+      if (defaultStage && defaultStage.color !== stage.color) {
+        await supabase.from('pipeline_stages').update({ color: defaultStage.color }).eq('id', stage.id)
+      }
+    }
+
     return existing
   }
 
